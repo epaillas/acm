@@ -7,11 +7,10 @@ import pytest
 from acm.estimators.galaxy_clustering.backends import EstimatorBackend
 from acm.estimators.galaxy_clustering.backends.base import register_backend
 
-# ruff: noqa: ANN001, ANN201, ARG001, ARG002, D101, D102, D103, INP001
-
 N_DATA = 50
 N_RANDOMS = 250
 BOXSIZE = 100.0
+
 
 
 @register_backend("dummyestimatorbackend")
@@ -66,6 +65,7 @@ def dummy_backend(data_positions, randoms_positions):
 @pytest.fixture
 def dummy_backend_no_randoms(data_positions, boxsize):
     return DummyBackend(data_positions, boxsize=boxsize, randoms_positions=None)
+
 
 
 @pytest.fixture
