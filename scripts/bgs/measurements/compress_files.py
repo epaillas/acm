@@ -1,10 +1,17 @@
-import argparse  # noqa: INP001
+"""
+Compress the files produced by measure_box.py into a single HDF5 file for each statistic.
+
+Usage:
+    python compress_files.py -h
+"""  # noqa: INP001
+
+import argparse
 from pathlib import Path
 
 import lsstypes
 import numpy as np
 import yaml
-from lsstypes import ObservableTree
+from lsstypes import ObservableLeaf, ObservableTree
 from measure_box import get_estimator
 from sample_hods import order
 
@@ -20,6 +27,9 @@ K_MAX = np.pi * 512 / 2200  # Higher limit fixed by Nyquist freq. of the largest
 
 def select(group: ObjectGroup, **kwargs) -> ObjectGroup:
     """Select the relevant data from the ObjectGroup based on the statistic name."""
+    if isinstance(group[0].data, ObservableLeaf):
+        logger.warning("No selection can be applied on leaves")
+        return group
     get = kwargs.get("get", {})
     _rebin = kwargs.get("rebin", {})
     if not all(isinstance(v, int) and v > 0 for v in _rebin.values()):
@@ -51,6 +61,7 @@ if __name__ == "__main__":
     parser.add_argument("--measurement", type=str, required=True, help="Measurement to process")
     parser.add_argument("--estimator_config", type=str, required=True, help="YAML file containing estimator parameters.")
     parser.add_argument("--save_dir", type=str, required=True, help="Directory to save the compressed files")
+    parser.add_argument("--los", action="store_true", help="Include LOS in the file pattern")
     parser.add_argument("--test_cosmos", type=int, nargs="+", default=[], help="List of cosmo indices to use as test set")
     parser.add_argument("--log_level", type=str, default="info", help="Set logging level (e.g., DEBUG, INFO)")
     args = parser.parse_args()
@@ -70,10 +81,17 @@ if __name__ == "__main__":
     confargs = estimator_config.get(stat_name, {})
     load_args = confargs.get("load", {})
     compress_args = confargs.get("compress", {})
-    reader = get_estimator(stat_name).load
+    try:
+        reader = get_estimator(stat_name).load
+    except ValueError:
+        logger.exception(
+            f"Failed to get estimator for {stat_name}, falling back to default reader"
+        )
+        reader = lsstypes.read
 
     # NOTE: using hardcoded pattern/index structure for those files, as they handle outputs of measure_box.py
-    pattern = r"c{cosmo_idx}_ph{phase_idx}/seed{seed}/hod{hod_idx}/" + stat_name + r"_los-{los}.h5"  # fmt: skip
+    file_pattern = stat_name + r"_los-{los}.h5" if args.los else stat_name + r".h5"
+    pattern = r"c{cosmo_idx}_ph{phase_idx}/seed{seed}/hod{hod_idx}/" + file_pattern
     ignore_index = ["los"]
     reindex = None  # {"hod_idx": ["cosmo_idx", "phase_idx"]}
 
@@ -98,10 +116,8 @@ if __name__ == "__main__":
     if test_filter:  # Only split if test_filter is not empty
         for name in ["x", "y"]:
             logger.info(f"Splitting {name} into test/train using filter: {test_filter}")
-            data = data.insert(
-                split_tree(data.get(name=name), **test_filter),
-                name=[f"{name}_test", f"{name}_train"],
-            )
+            test, train = split_tree(data.get(name=name), **test_filter)
+            data = data.insert([test, train], name=[f"{name}_test", f"{name}_train"])
 
     Path(args.save_dir).mkdir(parents=True, exist_ok=True)
     save_fn = Path(args.save_dir) / f"{stat_name}.h5"
