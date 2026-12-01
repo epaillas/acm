@@ -106,11 +106,11 @@ if __name__ == "__main__":
     group = compressor.read(reader=reader, ignore_index=ignore_index, **load_args)
     group = group.merge(method=lsstypes.mean)  # Merge identical indices
     group = select(group, **compress_args)
-    cov_y = group.to_lsstypes(reindex=reindex)
+    covariance_y = group.to_lsstypes(reindex=reindex)
 
     data = lsstypes.ObservableTree(
-        branches=[x, y, cov_y],
-        name=["x", "y", "cov_y"],
+        branches=[x, y, covariance_y],
+        name=["x", "y", "covariance_y"],
     )
 
     if test_filter:  # Only split if test_filter is not empty
