@@ -2,15 +2,9 @@
 Script to optimize the model hyperparameters for different observables using Optuna.
 
 Usage:
-    python /global/homes/s/sbouchar/acm/scripts/bgs/training/optimize_model.py \
-    --compressed_dir /pscratch/sd/s/sbouchar/acm/bgs-20/input_data \
-    --study_dir /pscratch/sd/s/sbouchar/acm/bgs-20/trained_models/study \
-    --save_dir /pscratch/sd/s/sbouchar/acm/bgs-20/trained_models \
-    --transform arcsinh \
-    --same_n_hidden \
-    --log_level info \
-    --statistics tpcf
+    python optimize_model.py -h
 """  # noqa: INP001
+
 import argparse
 import logging
 from pathlib import Path
@@ -20,14 +14,15 @@ from astropy.stats import sigma_clip
 from sunbird.data.transforms_array import ArcsinhTransform, LogTransform
 from sunbird.emulators.optimise import study_fcn
 
-from acm.observables import Observable
+from acm.observables.lsstypes import LsstypesObservable
 from acm.utils.logging import setup_logging
 
-torch.set_float32_matmul_precision('high')
+torch.set_float32_matmul_precision("high")
 
-if __name__ == '__main__':
+if __name__ == "__main__":
+    # fmt: off
     parser = argparse.ArgumentParser(description='Optimize the model hyperparameters for different observables.')
-    parser.add_argument('--compressed_dir', type=str, required=True, help='Directory containing compressed data files')
+    parser.add_argument('--data_dir', type=str, required=True, help='Directory containing compressed data files')
     parser.add_argument('--statistics', type=str, nargs='+', default=['tpcf'], help='List of statistics to train and optimize the model for')
     parser.add_argument('--study_dir', type=str, required=True, help='Directory to save the optimization study')
     parser.add_argument('--save_dir', type=str, default=None, help='Directory to save the best models')
@@ -39,46 +34,50 @@ if __name__ == '__main__':
     parser.add_argument('--log_level', type=str, default='warning', help='Set logging level (e.g., DEBUG, INFO)')
     parser.add_argument('--sigma', type=float, default=6.0, help='Sigma threshold for clipping outliers from training data. Set to 0 to disable.')
     args = parser.parse_args()
+    # fmt: on
 
-    logger = logging.getLogger(__file__.split('/')[-1])
+    logger = logging.getLogger(__file__.split("/")[-1])
     setup_logging(level=args.log_level)
 
-    paths = dict(data_dir=args.compressed_dir)
+    data_dir = Path(args.data_dir)
     study_dir = Path(args.study_dir)
 
     idx_train = slice(args.n_test, None)  # Assuming first n_test are test data
 
-    if args.transform == 'log':
+    if args.transform == "log":
         transform = LogTransform()
-    elif args.transform == 'arcsinh':
+    elif args.transform == "arcsinh":
         transform = ArcsinhTransform()
     elif args.transform is None:
         transform = None
     else:
-        raise ValueError(f'Unknown transform: {args.transform}')
+        raise ValueError(f"Unknown transform: {args.transform}")
 
     for stat_name in args.statistics:
-        study_fn = study_dir / f'{stat_name}.pkl'
-        logger_fn = study_dir / f'{stat_name}.log'
+        study_fn = study_dir / f"{stat_name}.pkl"
+        logger_fn = study_dir / f"{stat_name}.log"
         setup_logging(filename=str(logger_fn), level=args.log_level)
 
-        logger.info(f'Starting optimization for {stat_name}')
-        observable = Observable(stat_name=stat_name, paths=paths, numpy_output=True, flat_output_dims=2)
+        logger.info(f"Starting optimization for {stat_name}")
+        observable = LsstypesObservable.load(data_dir / f"{stat_name}.h5")
 
-        checkpoint_dir = study_dir / f'{stat_name}'
+        checkpoint_dir = study_dir / f"{stat_name}"
 
-        # NOTE: will crash if neither x or x_test exist (as we can't train the model anyways)
-        lhc_x = getattr(observable, 'x_train', observable.x[idx_train])
-        lhc_y = getattr(observable, 'y_train', observable.y[idx_train])
+        # NOTE: will crash if neither x or x_train exist (as we can't train the model anyways)
+        lhc_x = getattr(observable, "x_train", observable.x[idx_train])
+        lhc_y = getattr(observable, "y_train", observable.y[idx_train])
         lhc_x_names = observable.x_names
         # covariance_matrix = observable.get_covariance_matrix() # Not used in mae loss
 
         # sigma clipping
         if args.sigma > 0:
-            mask = sigma_clip(lhc_y, sigma=args.sigma, masked=True, axis=0).mask.any(axis=1)  # ty:ignore[unresolved-attribute]
+            clipped = sigma_clip(lhc_y, sigma=args.sigma, masked=True, axis=0)
+            mask = clipped.mask.any(axis=1)  # ty:ignore[unresolved-attribute]
             lhc_x = lhc_x[~mask]
             lhc_y = lhc_y[~mask]
-            logger.info(f'Removed {mask.sum()} outliers from training data using sigma={args.sigma} clipping')
+            logger.info(
+                f"Removed {mask.sum()} outliers from training data using sigma={args.sigma} clipping"
+            )
 
         study_fcn(
             n_trials=args.n_trials,
