@@ -43,7 +43,13 @@ jobs:
           set -eu
 
           git fetch origin main --tags --force
-          from_ref="$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*' --exclude '*[!0-9.]*' origin/main)"
+          from_ref="$(
+            git describe --tags --abbrev=0 \
+            --match 'v[0-9]*.[0-9]*.[0-9]*' \
+            --match '[0-9]*.[0-9]*.[0-9]*' \
+            --exclude '?*[!0-9.]*' \
+            origin/main
+          )"
 
           echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "from_ref=${from_ref}" >> "$GITHUB_OUTPUT"
