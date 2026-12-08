@@ -1,0 +1,32 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: acm
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - name: DESI Collaboration
+    website: 'https://desi.lbl.gov'
+  - given-names: Enrique
+    family-names: Paillas
+    affiliation: Universidad Diego Portales
+    email: enrique.paillas@udp.cl
+    orcid: 'https://orcid.org/0000-0002-4637-2868'
+repository-code: 'https://github.com/epaillas/acm'
+abstract: >-
+  acm is a cosmological analysis pipeline built for the DESI
+  collaboration. It provides alternative methods to the
+  standard two-point correlation function analysis,
+  including higher-order statistics and machine learning
+  techniques. The package is designed to be modular and
+  extensible, allowing users to easily add new estimators
+  and analysis methods.
+keywords:
+  - cosmology
+  - galaxy clustering
+  - beyond two-point
+  - dark energy
+license: MIT
