@@ -21,18 +21,28 @@ Clone the repository and install the package in editable mode with development d
 pip install -e .[dev]
 ```
 
+### Cython building
+The Cython files can be rebuilt (*only in editable mode*) with:
+```bash
+python setup.py build_ext --inplace
+python setup.py clean --all # Clean up build files
+```
+
+> [!NOTE]
+> The `cython` files are automatically built when installing the package, so you should not need to run this command unless you modify the Cython files.
+
 ## Running Tests
 Tests are run using `pytest`. To run the test suite with coverage reporting:
 ```bash
-pytest --cov=src --cov-report=term-missing
+pytest --cov=acm --cov-report=term-missing
 ```
 
 ## Code quality
-- Type checking: `ty check src`
+- Type checking: `ty check acm`
 - Linting: `ruff check .`
 - Formatting: `ruff format .`
-- Test: `pytest --cov=src --cov-report=term-missing`
-- CRAP score: `crap4py src/ --lcov lcov.info --max-crap 10` (requires `--cov-report=lcov:lcov.info` in the test command)
+- Test: `pytest --cov=acm --cov-report=term-missing`
+- CRAP score: `crap4py acm/ --lcov lcov.info --max-crap 10` (requires `--cov-report=lcov:lcov.info` in the test command)
 
 All must pass before a change is considered done (CI enforces this through GitHub Actions).
 
@@ -78,4 +88,4 @@ Feature work is squash-merged into `dev`.
 ## Releases
 Versions follow [semantic versioning](https://semver.org/) (`<major>.<minor>.<patch>`).
 
-Release is done by promoting the `dev` branch to main (`git merge --ff-only dev`), which triggers a GitHub Actions workflow that builds a new tag with release notes. In the future, this will also trigger a PyPI release.
+Release is done by promoting the `dev` branch to main (`git merge --ff-only dev`), which triggers a GitHub Actions workflow that builds a new tag with release notes.
