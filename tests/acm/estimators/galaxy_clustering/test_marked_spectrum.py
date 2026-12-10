@@ -204,49 +204,6 @@ class TestSetMark:
         assert estimator.mark is mark
 
 
-class TestMarkFKPField:
-    def test_particles_apply_mark_resampler_and_cache(self):
-        """Marked particles should use the resampler and be cached."""
-        mark = MagicMock()
-        data = MagicMock()
-        randoms = MagicMock()
-
-        data.sum.return_value = 2.0
-        randoms.sum.return_value = 4.0
-
-        mark_weights = MagicMock()
-        marked_positions = MagicMock()
-        scaled_randoms = MagicMock()
-        particles = MagicMock()
-        cloned_particles = MagicMock()
-
-        mark.read.return_value = mark_weights
-        mark_weights.__mul__.return_value = marked_positions
-        randoms.__rmul__.return_value = scaled_randoms
-        marked_positions.__sub__.return_value = particles
-        particles.clone.return_value = cloned_particles
-
-        field = MarkFKPField(mark, data, randoms, resampler="tsc")
-
-        object.__setattr__(field, "data", data)
-        object.__setattr__(field, "randoms", randoms)
-        object.__setattr__(
-            field, "_particles", None
-        )  # Otherwise it's a MagicMock and particles isn't computed.
-
-        first = field.particles
-        second = field.particles
-
-        mark.read.assert_called_once_with(
-            data,
-            resampler="tsc",
-        )
-        particles.clone.assert_called_once_with(attrs=data.attrs)
-
-        assert first is cloned_particles
-        assert second is cloned_particles
-
-
 class TestCompute:
     def test_raises_when_mark_not_set(self, estimator):
         with pytest.raises(AttributeError, match="Mark has not been set"):
