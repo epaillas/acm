@@ -1,3 +1,5 @@
+"""Various decorators for ACM functions and methods."""
+
 import os
 from collections.abc import Callable
 from functools import wraps
