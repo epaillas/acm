@@ -1,15 +1,20 @@
 # Overview
 
 ![Pipeline Overview](../images/pipeline-overview.png)
+<div style="text-align: center; margin-bottom: 10px; font-size: 0.9em; color: #666;">
+    <i>A schematic overview of the <code>acm</code> pipeline.</i>
+</div>
 
-The `acm` pipeline consists in five main steps that have to be executed separately. The pipeline is designed to be modular, so that each step can be run independently from the others. 
+The `acm` pipeline consists in four main steps that have to be executed separately. The pipeline is designed to be modular, so that each step can be run independently from the others.
 
-While the physics and data measurements are handled by the `acm` code, the more abstract components of the pipeline (e.g. the inference, the emulator, etc.) are handled by the [`sunbird`](https://github.com/florpi/sunbird) code.
+Those steps are:
+1. Generate **Galaxy catalogs** from dark matter simulations.
+2. Compute clustering **Estimators** on the galaxy catalogs.
+3. Train a **Model** to predict the clustering statistics from cosmology and galaxy-halo connection parameters.
+4. Perform **Inference** on the model to constrain cosmology and galaxy-halo connection parameters.
 
+For each of those steps, the pipeline provides a set of tools.
 
-
-
-
-:::{note}
-Most of the pipeline is designed to run on the NERSC cluster, and some parts of it have hardcoded paths that are specific to the NERSC environment. (e.g. the paths to the dark matter catalogs in `AbacusHOD`, the paths to the precomputed models, etc.)
+::: {note}
+Some parts of those tools are currently implemented in the [`sunbird`](https://github.com/florpi/sunbird) package, covered in a [dedicated section](sunbird) of the documentation.
 :::
