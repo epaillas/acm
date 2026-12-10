@@ -1,40 +1,31 @@
-"""Manage logging.
+"""
+Logging utilities, taken from https://github.com/cosmodesi/desilike/blob/main/desilike/utils.py.
 
-taken from https://github.com/cosmodesi/desilike/blob/main/desilike/utils.py
+Usage
+-----
+>>> # For modules, at the top of the module
+>>> import logging
+>>> logger = logging.getLogger(__name__)
 
-How to use it, two cases : module and script
+>>> logger.info("This is an info message from the module.")
 
-For module, at the top of the module, add
-'''
-import logging
-logger = logging.getLogger(__name__)
+>>> # For script, use this structure
+>>> from acm.utils.logging import get_logger_for_script, setup_logging
 
+>>> # script logger  init
+>>> setup_logging()
+>>> logger = get_logger_for_script(__file__)
+>>> ...
 
-logger.info("This is an info message from the module.")
-...
-'''
+>>> def example_function():
+>>>     logger.info("This is an info message from example_function.")
 
-For script, use this structure
-'''
-from acm.utils.logging import get_logger_for_script, setup_logging
+>>> ...
 
-# script logger  init
-setup_logging()
-logger = get_logger_for_script(__file__)
-...
-
-def example_function():
-    logger.info("This is an info message from example_function.")
-
-...
-
-if __name__ == '__main__':
-
-    logger.info("Start processing")
-    <your processing code>
-    logger.info("End processing")
-'''
-
+>>> if __name__ == '__main__':
+>>>     logger.info("Start processing")
+>>>     <your processing code>
+>>>     logger.info("End processing")
 """
 
 import datetime as dt

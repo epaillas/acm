@@ -28,7 +28,7 @@ def lookup_registry_path(
     Returns
     -------
     Any
-        The resolved value corresponding to the nested keys provided in *keys.
+        The resolved value corresponding to the nested keys provided in `*keys`.
 
     Raises
     ------
