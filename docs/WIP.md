@@ -2,10 +2,15 @@
 
 This page will disappear once the documentation is complete.
 
+:::{note}
+The documentation is designed to explain the pipeline and its components.
+For contribution instructions, refer to the GitHub repository related files.
+:::
+
 ## Statistics guidelines
 
-For each statistic, we need : 
-- A file with 
+For each statistic, we need :
+- A file with
   - a brief description of the statistic (see the article)
   - An explanation of the main features of the code, with code snippets and tips/notes
   - A standard of storage for this statitic (optional)
@@ -42,17 +47,17 @@ Content 2
 
 ::::
 
-```{warning}
+:::{warning}
 This is a warning
-```
+:::
 
-```{note}
+:::{note}
 This is a note
-```
+:::
 
-```{tip}
+:::{tip}
 This is a tip
-```
+:::
 
 [Other admonitions](https://myst-parser.readthedocs.io/en/latest/syntax/admonitions.html)
 
@@ -61,35 +66,18 @@ This is a tip
 
 ## TODO
 
-- [ ] Add some emoji (it's fun ✨) ?
-
-### Sections 
-
-- [ ] Getting started
-  - [ ] Installation
-    - [ ] Requirements
-    - [ ] Installation guide
-- [ ] Pipeline
-  - [ ] Overview
-  - [ ] Galaxy-Halo model
-    - [ ] Theory
-    - [x] Code
-  - [ ] Statistics
-  - [ ] Emulator
-    - [ ] Theory
-    - [x] Code (ACM)
-  - [ ] Inference
-- [ ] Code
+- Getting started
+  - [x] Installation
+  - [x] Examples
+  - [x] Scripts
+- Pipeline
   - [x] Overview
-  - [x] projects (guidelines and organisation)
-  - [x] Data storage conventions
-  - [x] i/o functions 
-- [ ] Statistics
-  - [x] Densitysplit
-  - [ ] Others statistics ?
-- [ ] Credits
-  - [x] Contributors (see readme)
-  - [x] Dependencies
+  - [x] Galaxy catalogs
+  - [x] Estimators
+  - [x] Observables
+  - [x] Models and Inference (sunbird)
+  - [x] Utilities
+- Credits
+  - [x] Contributors
   - [ ] Citations
-- [ ] Tutorials
-- [x] API
+  - [x] Dependencies
