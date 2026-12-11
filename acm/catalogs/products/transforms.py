@@ -3,6 +3,7 @@
 import logging
 from collections.abc import Callable
 
+import numpy as np
 import pandas as pd
 from cosmoprimo import Cosmology
 from numpy.random import RandomState
@@ -152,7 +153,10 @@ def downsample(
         )
         return data
 
-    return data.sample(n=n_target, random_state=seed).reset_index(drop=True)
+    # Select indices by hand to avoid pandas.sample() which has memory issues with large DataFrames
+    generator = np.random.default_rng(seed)
+    idx = generator.choice(n_current, size=n_target, replace=False)
+    return pd.DataFrame(data.iloc[idx].values, columns=data.columns)
 
 
 def add_distance_column(df: pd.DataFrame, cosmo: Cosmology) -> pd.DataFrame:
