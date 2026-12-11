@@ -43,8 +43,8 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 # -- Autodoc configuration ---------------------------------------------------
 # Mock imports that can't be resolved during documentation build
 autodoc_mock_imports = [
-    # 'sunbird',
-    # 'acm.estimators.galaxy_clustering.src', # To avoid c-compiled modules
+    "acm.estimators.galaxy_clustering.src", # To avoid c-compiled modules
+    "sunbird",
     "abacusnbody",
     "cosmoprimo",
     "pyrecon",
