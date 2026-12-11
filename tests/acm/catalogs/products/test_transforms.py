@@ -130,6 +130,11 @@ class TestDownsample:
         with pytest.raises(AssertionError):
             pd.testing.assert_frame_equal(result1.reset_index(drop=True), result2.reset_index(drop=True))
 
+    def test_preserves_columns(self, data):
+        """Downsampling should preserve all columns in the DataFrame."""
+        result = downsample(data, tracer="FOO", n_gal=50, f_gal=None, nbar=None)
+        assert all(col in result.columns for col in data.columns)
+
 class TestAddDistanceColumn:
 
     def test_distance_column_added(self, cosmo_mock1):
