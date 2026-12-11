@@ -11,12 +11,14 @@ from acm.estimators.galaxy_clustering.backends.base import register_backend
 
 N_DATA = 50
 N_RANDOMS = 250
+BOXSIZE = 100.0
+
 
 @register_backend("dummyestimatorbackend")
 class DummyBackend(EstimatorBackend):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        self._boxsize = np.array([100.0, 100.0, 100.0])
+        self._boxsize = np.array([BOXSIZE, BOXSIZE, BOXSIZE])
         self._boxcenter = np.array([50.0, 50.0, 50.0])
         self._meshsize = np.array([64, 64, 64])
 
@@ -47,7 +49,7 @@ class DummyBackend(EstimatorBackend):
         rng = np.random.default_rng(seed)
         if method == "randoms":
             n = nquery or 100
-            cout =  rng.uniform(0, 100, size=(n, 3))
+            cout = rng.uniform(0, 100, size=(n, 3))
         elif method == "lattice":
             n = np.prod(self.meshsize)
             cout = rng.uniform(0, 100, size=(n, 3))
@@ -55,29 +57,38 @@ class DummyBackend(EstimatorBackend):
             raise ValueError("method must be one of ['lattice', 'randoms']")
         return cout
 
+
 @pytest.fixture
 def dummy_backend(data_positions, randoms_positions):
     return DummyBackend(data_positions, randoms_positions)
 
+
 @pytest.fixture
-def dummy_backend_no_randoms(data_positions):
-    return DummyBackend(data_positions, randoms_positions=None)
+def dummy_backend_no_randoms(data_positions, boxsize):
+    return DummyBackend(data_positions, boxsize=boxsize, randoms_positions=None)
+
 
 @pytest.fixture
 def data_positions():
     rng = np.random.default_rng(0)
-    return rng.uniform(0, 100, size=(N_DATA, 3))
+    return rng.uniform(0, BOXSIZE, size=(N_DATA, 3))
 
 
 @pytest.fixture
 def randoms_positions():
     rng = np.random.default_rng(0)
-    return rng.uniform(0, 100, size=(N_RANDOMS, 3))
+    return rng.uniform(0, BOXSIZE, size=(N_RANDOMS, 3))
+
+
+@pytest.fixture
+def boxsize():
+    return np.array([BOXSIZE, BOXSIZE, BOXSIZE])
 
 
 @pytest.fixture
 def make_estimator(data_positions, randoms_positions):
     """Instantiate any BaseEstimator subclass with a DummyBackend."""
+
     def _make(cls, **kwargs) -> EstimatorBackend:
         return cls(
             backend="dummyestimatorbackend",
@@ -85,9 +96,11 @@ def make_estimator(data_positions, randoms_positions):
             randoms_positions=randoms_positions,
             **kwargs,
         )
+
     return _make
 
-#%% Mock estimator dependencies modules - more detailled mocks can be added in the test files themselves if needed
+
+# %% Mock estimator dependencies modules - more detailled mocks can be added in the test files themselves if needed
 def pytest_configure(config):
     sys.modules["pycorr"] = MagicMock()
     sys.modules["kymatio"] = MagicMock()
