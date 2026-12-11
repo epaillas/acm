@@ -14,62 +14,79 @@ from acm.estimators.galaxy_clustering.backends.pypower import (
 
 # ruff: noqa: ANN001, ANN201, ARG001, D101, D102, D103, INP001, S101
 
-#%% Fixtures
+# %% Fixtures
 N, M = 20, 30
+
+
+@pytest.fixture
+def boxsize():
+    return np.array([100.0, 100.0, 100.0])
+
 
 @pytest.fixture
 def data_pos():
     return np.random.default_rng(0).uniform(0, 100, (N, 3))
 
+
 @pytest.fixture
 def rand_pos():
     return np.random.default_rng(1).uniform(0, 100, (M, 3))
+
 
 @pytest.fixture
 def data_w(data_pos):
     return np.ones(N)
 
+
 @pytest.fixture
 def rand_w(rand_pos):
     return np.ones(M)
 
+
 @pytest.fixture
-def backend(data_pos):
-    return PypowerBackend(data_pos)
+def backend(data_pos, boxsize):
+    return PypowerBackend(data_pos, boxsize=boxsize)
+
 
 @pytest.fixture
 def backend_with_randoms(data_pos, rand_pos, data_w, rand_w):
     return PypowerBackend(data_pos, rand_pos, data_w, rand_w)
 
-#%% Test classes
+
+# %% Test classes
+
 
 class TestEstimatorBackendValidation:
-    def test_invalid_data_positions_shape(self):
+    def test_invalid_data_positions_shape(self, boxsize):
         with pytest.raises(ValueError, match="Positions must be of shape"):
-            PypowerBackend(np.ones((10, 2)))
+            PypowerBackend(np.ones((10, 2)), boxsize=boxsize)
 
     def test_invalid_randoms_positions_shape(self, data_pos):
         with pytest.raises(ValueError, match="Positions must be of shape"):
             PypowerBackend(data_pos, randoms_positions=np.ones((10, 2)))
 
-    def test_invalid_data_weight_shape(self, data_pos):
+    def test_invalid_data_weight_shape(self, data_pos, boxsize):
         with pytest.raises(ValueError, match="Weights must be 1D"):
-            PypowerBackend(data_pos, data_weights=np.ones((N, 1)))
+            PypowerBackend(data_pos, data_weights=np.ones((N, 1)), boxsize=boxsize)
 
-    def test_invalid_data_weights_length(self, data_pos):
-        with pytest.raises(ValueError, match="Weights must have the same length as positions"):
-            PypowerBackend(data_pos, data_weights=np.ones(N + 1))
+    def test_invalid_data_weights_length(self, data_pos, boxsize):
+        with pytest.raises(
+            ValueError, match="Weights must have the same length as positions"
+        ):
+            PypowerBackend(data_pos, data_weights=np.ones(N + 1), boxsize=boxsize)
 
-    def test_randoms_weights_without_randoms_raises(self, data_pos, rand_w):
+    def test_randoms_weights_without_randoms_raises(self, data_pos, boxsize, rand_w):
         with pytest.raises(ValueError, match="randoms_weights requires"):
-            PypowerBackend(data_pos, randoms_weights=rand_w)
+            PypowerBackend(data_pos, boxsize=boxsize, randoms_weights=rand_w)
 
     def test_invalid_randoms_weights_shape(self, data_pos, rand_pos):
         with pytest.raises(ValueError, match="Weights must be 1D"):
             PypowerBackend(data_pos, rand_pos, randoms_weights=np.ones((M, 1)))
 
     def test_invalid_randoms_weights_length(self, data_pos, rand_pos):
-        with pytest.raises(ValueError, match="Weights must have the same length as positions"):
+        with pytest.raises(
+            ValueError, match="Weights must have the same length as positions"
+        ):
             PypowerBackend(data_pos, rand_pos, randoms_weights=np.ones(M + 1))
 
     def test_size_data(self, backend, data_pos):
@@ -81,6 +98,7 @@ class TestEstimatorBackendValidation:
     def test_size_randoms_raises_when_not_set(self, backend):
         with pytest.raises(ValueError, match="Randoms have not been set"):
             _ = backend.size_randoms
+
 
 class TestPypowerBackendProperties:
     def test_boxsize(self, backend):
@@ -94,6 +112,7 @@ class TestPypowerBackendProperties:
 
     def test_cellsize(self, backend):
         np.testing.assert_array_almost_equal(backend.cellsize, [100 / 32] * 3)
+
 
 class TestDensityContrast:
     def test_read_before_set_raises(self, backend, data_pos):
@@ -124,6 +143,7 @@ class TestDensityContrast:
         backend.set_density_contrast(smoothing_radius=10.0, filter_shape="Gaussian")
         assert backend._density_contrast is not None
 
+
 class TestGetKernel:
     def test_gaussian(self):
         assert isinstance(PypowerBackend._get_kernel("Gaussian", 5.0), GaussianFilter)
@@ -137,6 +157,7 @@ class TestGetKernel:
     def test_invalid_raises(self):
         with pytest.raises(ValueError, match="Invalid"):
             PypowerBackend._get_kernel("Invalid", 5.0)
+
 
 class TestGetQueryPositions:
     def test_randoms_shape(self, backend):
