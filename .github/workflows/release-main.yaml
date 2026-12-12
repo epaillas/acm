@@ -19,7 +19,7 @@ jobs:
       checks: write
     secrets: inherit
     with:
-      checkout_ref: ${{ github.sha }}
+      ref: ${{ github.sha }}
 
   resolve-refs:
     name: Resolve release ref
@@ -53,3 +53,48 @@ jobs:
 
           echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "from_ref=${from_ref}" >> "$GITHUB_OUTPUT"
+
+  changelog:
+    name: Generate Changelog
+    needs: [resolve-refs]
+    uses: ./.github/workflows/changelog.yaml
+    permissions:
+      contents: read
+    with:
+      bump: true
+      from-ref: ${{ needs.resolve-refs.outputs.from-ref }}
+      to-ref: ${{ needs.resolve-refs.outputs.commit-sha }}
+    secrets: inherit
+
+  draft-release:
+    name: Create Draft Release
+    runs-on: ubuntu-latest
+    needs: [changelog]
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Zip source code
+        run: |
+          mkdir -p release-assets
+          git archive --format=zip --output=release-assets/source.zip HEAD
+      - name: Create Draft Release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN != '' && secrets.RELEASE_BOT_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN != '' && secrets.RELEASE_BOT_TOKEN || github.token }}
+          RELEASE_NOTES: ${{ needs.changelog.outputs.release-notes }}
+          RELEASE_VERSION: ${{ needs.changelog.outputs.version }}
+          TARGET_REF: ${{ github.sha }}
+        run: |
+          gh release create \
+            "${RELEASE_VERSION}" \
+            --title "Release ${RELEASE_VERSION}" \
+            --draft \
+            --latest \
+            --target "${TARGET_REF}" \
+            --notes "${RELEASE_NOTES}" \
+            release-assets/*
