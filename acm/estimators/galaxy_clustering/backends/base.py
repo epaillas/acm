@@ -14,6 +14,7 @@ class EstimatorBackend(ABC):
         randoms_positions: np.ndarray | None = None,
         data_weights: np.ndarray | None = None,
         randoms_weights: np.ndarray | None = None,
+        boxsize: np.ndarray | None = None,
     ) -> None:
         """
         Initialize the backend positional properties.
@@ -30,6 +31,15 @@ class EstimatorBackend(ABC):
             Weights for data galaxies, of shape (N,).
         randoms_weights: np.ndarray, optional
             Weights for randoms, of shape (M,).
+        boxsize: np.ndarray, optional
+            Physical size of the box along each dimension, of shape (3,).
+            Used to determine the meshes properties, must be provided if no randoms are provided.
+
+        Raises
+        ------
+        ValueError
+            If randoms_weights is provided without randoms_positions.
+            If neither randoms_positions nor boxsize is provided.
         """
         # Shape checks
         size_data = self._get_size(data_positions, data_weights)
@@ -37,6 +47,9 @@ class EstimatorBackend(ABC):
             size_randoms = self._get_size(randoms_positions, randoms_weights)
         else:
             size_randoms = None
+
+        if randoms_positions is None and boxsize is None:
+            raise ValueError("Either randoms_positions or boxsize must be provided.")
 
         if randoms_weights is not None and randoms_positions is None:
             raise ValueError("randoms_weights requires randoms_positions to be set.")

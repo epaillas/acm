@@ -56,6 +56,7 @@ class JaxpowerBackend(EstimatorBackend):
         randoms_positions: np.ndarray | None = None,
         data_weights: np.ndarray | None = None,
         randoms_weights: np.ndarray | None = None,
+        boxsize: np.ndarray | None = None,
         **kwargs,
     ) -> None:
         """
@@ -82,10 +83,11 @@ class JaxpowerBackend(EstimatorBackend):
             randoms_positions,
             data_weights,
             randoms_weights,
+            boxsize=boxsize,
         )
 
         pos = [p for p in [data_positions, randoms_positions] if p is not None]
-        mattrs: MeshAttrs = get_mesh_attrs(*pos, **kwargs)
+        mattrs: MeshAttrs = get_mesh_attrs(*pos, boxsize=boxsize, **kwargs)
 
         # Create fields
         data_field = ParticleField(

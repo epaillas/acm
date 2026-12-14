@@ -33,6 +33,7 @@ class PypowerBackend(EstimatorBackend):
         randoms_positions: np.ndarray | None = None,
         data_weights: np.ndarray | None = None,
         randoms_weights: np.ndarray | None = None,
+        boxsize: np.ndarray | None = None,
         interlacing: int = 0,
         resampler: str = "cic",
         **kwargs,
@@ -61,6 +62,7 @@ class PypowerBackend(EstimatorBackend):
             randoms_positions,
             data_weights,
             randoms_weights,
+            boxsize=boxsize,
         )
 
         mesh = CatalogMesh(
@@ -68,6 +70,7 @@ class PypowerBackend(EstimatorBackend):
             data_weights=data_weights,
             randoms_positions=randoms_positions,
             randoms_weights=randoms_weights,
+            boxsize=boxsize,
             interlacing=interlacing,
             resampler=resampler,
             position_type="pos",  # NOTE: hardcoded w/ position arrays shapes

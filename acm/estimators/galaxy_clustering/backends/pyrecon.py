@@ -30,8 +30,8 @@ class PyreconBackend(EstimatorBackend):
     def __init__(
         self,
         data_positions: np.ndarray,
-        boxsize: float | np.ndarray,
-        meshsize: float | np.ndarray,
+        boxsize: np.ndarray,
+        meshsize: np.ndarray,
         randoms_positions: np.ndarray | None = None,
         data_weights: np.ndarray | None = None,
         randoms_weights: np.ndarray | None = None,
@@ -42,6 +42,7 @@ class PyreconBackend(EstimatorBackend):
             randoms_positions,
             data_weights,
             randoms_weights,
+            boxsize=boxsize,
         )
 
         # Set private attributes
