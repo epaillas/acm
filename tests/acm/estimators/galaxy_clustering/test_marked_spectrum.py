@@ -10,7 +10,6 @@ import pytest
 from acm.estimators.galaxy_clustering.backends.jaxpower import JaxpowerBackend
 from acm.estimators.galaxy_clustering.marked_spectrum import (
     MarkedPowerSpectrumMultipoles,
-    MarkFKPField,
 )
 
 matplotlib.use("Agg")
@@ -22,8 +21,6 @@ BACKEND_KWARGS = {
 }
 
 MODULE = "acm.estimators.galaxy_clustering.marked_spectrum"
-
-# ruff: noqa: ANN001, ANN201, D101, D102, D103, INP001, S101
 
 
 class DummyMesh:

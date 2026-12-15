@@ -5,9 +5,9 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+import warnings
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-import warnings
 
 import optuna
 import pytest
@@ -31,8 +31,10 @@ def load_script_module() -> ModuleType:
     return module
 
 
-@pytest.fixture()
-def optimize_sunbird_module(monkeypatch: pytest.MonkeyPatch) -> tuple[ModuleType, dict[str, object]]:
+@pytest.fixture
+def optimize_sunbird_module(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[ModuleType, dict[str, object]]:
     fake_train_sunbird = ModuleType("train_sunbird")
     fake_acm = ModuleType("acm")
     captured: dict[str, object] = {
@@ -100,8 +102,8 @@ def optimize_sunbird_module(monkeypatch: pytest.MonkeyPatch) -> tuple[ModuleType
 
     fake_train_sunbird.DEFAULT_ROOT_DIR = Path("/default/root")
     fake_train_sunbird.TrainFCN = fake_train_fcn
-    fake_train_sunbird.get_default_study_dir = (
-        lambda root_dir, statistic: Path(root_dir) / "emc/models/v1.3/optuna" / statistic
+    fake_train_sunbird.get_default_study_dir = lambda root_dir, statistic: (
+        Path(root_dir) / "emc/models/v1.3/optuna" / statistic
     )
     fake_train_sunbird.make_observable = fake_make_observable
     fake_acm.setup_logging = lambda *args, **kwargs: None
@@ -263,7 +265,9 @@ def test_emc_objective_uses_narrowed_architecture_and_log_scaled_optim_sampling(
     captured["calls"].clear()
 
     objective = module.EMCObjective(
-        observable=module.make_observable(root_dir=tmp_path / "root", statistic="projected_tpcf"),
+        observable=module.make_observable(
+            root_dir=tmp_path / "root", statistic="projected_tpcf"
+        ),
         study_dir=tmp_path / "study",
         seed=7,
     )
@@ -374,7 +378,9 @@ def test_optimize_sunbird_retains_trial_artifacts_and_publishes_best_model(
     for trial_dir in (first_trial_dir, second_trial_dir):
         assert (trial_dir / "projected_tpcf.ckpt").exists()
         assert (trial_dir / "checkpoints" / "last.ckpt").exists()
-        assert (trial_dir / "tensorboard" / "version_0" / "events.out.tfevents").exists()
+        assert (
+            trial_dir / "tensorboard" / "version_0" / "events.out.tfevents"
+        ).exists()
 
     assert (study_dir / "study.pkl").exists()
     summary = json.loads((study_dir / "best_trial.json").read_text())
@@ -420,7 +426,9 @@ def test_optimize_sunbird_retains_artifacts_for_pruned_trials(
     assert Path(study.trials[0].user_attrs["model_dir"]) == first_trial_dir
     assert "checkpoint_path" not in study.trials[0].user_attrs
     assert first_trial_dir.exists()
-    assert (first_trial_dir / "tensorboard" / "version_0" / "events.out.tfevents").exists()
+    assert (
+        first_trial_dir / "tensorboard" / "version_0" / "events.out.tfevents"
+    ).exists()
     assert not (first_trial_dir / "projected_tpcf.ckpt").exists()
     assert (second_trial_dir / "projected_tpcf.ckpt").exists()
     assert summary["number"] == 1

@@ -12,7 +12,6 @@ N_RANDOMS = 250
 BOXSIZE = 100.0
 
 
-
 @register_backend("dummyestimatorbackend")
 class DummyBackend(EstimatorBackend):
     def __init__(self, *args, **kwargs) -> None:
@@ -65,7 +64,6 @@ def dummy_backend(data_positions, randoms_positions):
 @pytest.fixture
 def dummy_backend_no_randoms(data_positions, boxsize):
     return DummyBackend(data_positions, boxsize=boxsize, randoms_positions=None)
-
 
 
 @pytest.fixture
