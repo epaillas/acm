@@ -17,6 +17,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
 ]
+dynamic = ["version"]  # read from git tags
 requires-python = ">=3.12"
 dependencies = [ # Base requirements
     "numpy",
@@ -31,7 +32,6 @@ dependencies = [ # Base requirements
     "lsstypes @ git+https://github.com/adematti/lsstypes",
     "sunbird[inference] @ git+https://github.com/florpi/sunbird",
 ]
-dynamic = ["version"]  # read from git tags
 
 [project.optional-dependencies]
 cosmodesi = [ # Dependencies existing in the cosmodesi ecosystem
@@ -79,8 +79,8 @@ dev = [ # Development dependencies, with minimal install for type hints
 [project.urls]
 Repository = "https://github.com/epaillas/acm.git"
 Documentation = "https://acm.readthedocs.io"
+Issues = "https://github.com/epaillas/acm/issues"
 
-# Setuptools settings
 [tool.setuptools]
 packages = ["acm"]
 
@@ -95,7 +95,6 @@ enabled = true
 starting_version = "0.0.0" # Fallback version if no git tags are found
 tag_filter = "^v?\\d+\\.\\d+\\.\\d+.*$"
 
-# Pytest settings
 [tool.pytest.ini_options]
 filterwarnings = [
     "ignore::DeprecationWarning::",  # ignore deprecations from all modules
@@ -105,7 +104,6 @@ pythonpath = [
   "."
 ]
 
-# Coverage settings
 [tool.coverage.run]
 omit = [
     "acm/hod/*.py", # Future legacy code, to be deprecated eventually
@@ -113,7 +111,6 @@ omit = [
     "acm/utils/plotting.py", # Plot methods - hard to test and not critical for core functionality
 ]
 
-# Ty settings
 [tool.ty.rules]
 import-not-found = "ignore" # Ignore unresolved imports, as some dependencies may not be installed in all environments.
 incompatible-method-override = "warn" # Warn about invalid method overrides, as some may be intentional due to limitations in type checking.
@@ -137,6 +134,7 @@ respect-gitignore = true
 show-fixes = true
 exclude = [
     "acm/hod/*", # Temporarily exclude HOD module, pending removal
+    "docs/*", # Exclude documentation files
 ]
 
 [tool.ruff.lint]

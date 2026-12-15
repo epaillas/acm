@@ -1,3 +1,5 @@
+"""Backend registry method used across the ACM codebase."""
+
 import logging
 from collections.abc import Callable
 from typing import TypeVar
@@ -18,16 +20,16 @@ class BackendRegistry[T]:
 
     Usage
     -----
-    # Define a registry for a given base class
-    backend_registry = BackendRegistry(MyBaseClass)
+    >>> # Define a registry for a given base class
+    >>> backend_registry = BackendRegistry(MyBaseClass)
 
-    # Register a backend
-    @backend_registry.register("my_backend")
-    class MyBackend(MyBaseClass):
-        ...
+    >>> # Register a backend
+    >>> @backend_registry.register("my_backend")
+    >>> class MyBackend(MyBaseClass):
+    >>>    ...
 
-    # Load a backend by name or pass through an existing instance
-    backend = backend_registry.load("my_backend", *args, **kwargs)
+    >>> # Load a backend by name or pass through an existing instance
+    >>> backend = backend_registry.load("my_backend", *args, **kwargs)
     """
 
     def __init__(self, base_class: type[T]) -> None:
