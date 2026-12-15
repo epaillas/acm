@@ -25,7 +25,7 @@ from .base import BaseEstimator
 logger = logging.getLogger(__name__)
 
 
-class MarkFKPField(FKPField): # pragma: no cover
+class MarkFKPField(FKPField):  # pragma: no cover
     """
     Extend jaxpower's FKPField to support marked galaxy fields.
 
