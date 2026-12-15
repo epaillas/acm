@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -31,7 +30,7 @@ def load_script_module() -> ModuleType:
     return module
 
 
-@pytest.fixture()
+@pytest.fixture
 def symlink_module() -> ModuleType:
     return load_script_module()
 
@@ -49,22 +48,13 @@ def test_create_symlinks_mirrors_nested_paths(
     hod_root = tmp_path / "hods"
 
     source_plain_hod006 = (
-        source_root
-        / "c000_ph000"
-        / "seed0"
-        / "mesh3_spectrum_poles_c000_hod006.h5"
+        source_root / "c000_ph000" / "seed0" / "mesh3_spectrum_poles_c000_hod006.h5"
     )
     source_plain_hod008 = (
-        source_root
-        / "c000_ph000"
-        / "seed0"
-        / "mesh3_spectrum_poles_c000_hod008.h5"
+        source_root / "c000_ph000" / "seed0" / "mesh3_spectrum_poles_c000_hod008.h5"
     )
     source_plain_hod999 = (
-        source_root
-        / "c000_ph000"
-        / "seed0"
-        / "mesh3_spectrum_poles_c000_hod999.h5"
+        source_root / "c000_ph000" / "seed0" / "mesh3_spectrum_poles_c000_hod999.h5"
     )
     nested_source_hod006 = (
         source_root
@@ -94,10 +84,7 @@ def test_create_symlinks_mirrors_nested_paths(
     write_file(hod_root / "c000_ph000" / "seed0" / "hod008.fits")
 
     existing_target = (
-        target_root
-        / "c000_ph000"
-        / "seed0"
-        / "mesh3_spectrum_poles_c000_hod008.h5"
+        target_root / "c000_ph000" / "seed0" / "mesh3_spectrum_poles_c000_hod008.h5"
     )
     existing_target.parent.mkdir(parents=True, exist_ok=True)
     existing_target.symlink_to(source_plain_hod008.resolve())
@@ -109,10 +96,7 @@ def test_create_symlinks_mirrors_nested_paths(
     )
 
     created_plain = (
-        target_root
-        / "c000_ph000"
-        / "seed0"
-        / "mesh3_spectrum_poles_c000_hod006.h5"
+        target_root / "c000_ph000" / "seed0" / "mesh3_spectrum_poles_c000_hod006.h5"
     )
     created_nested = (
         target_root
@@ -124,16 +108,13 @@ def test_create_symlinks_mirrors_nested_paths(
 
     assert created_plain.is_symlink()
     assert created_nested.is_symlink()
-    assert Path(os.readlink(created_plain)).is_absolute()
-    assert Path(os.readlink(created_nested)).is_absolute()
+    assert Path(created_plain).readlink().is_absolute()
+    assert Path(created_nested).readlink().is_absolute()
     assert created_plain.resolve() == source_plain_hod006.resolve()
     assert created_nested.resolve() == nested_source_hod006.resolve()
 
     assert not (
-        target_root
-        / "c000_ph000"
-        / "seed0"
-        / "mesh3_spectrum_poles_c000_hod999.h5"
+        target_root / "c000_ph000" / "seed0" / "mesh3_spectrum_poles_c000_hod999.h5"
     ).exists()
     assert not (
         target_root
@@ -157,12 +138,8 @@ def test_main_dry_run_respects_filters(
     target_root = tmp_path / "target"
     hod_root = tmp_path / "hods"
 
-    write_file(
-        source_root / "c001_ph000" / "seed1" / "minkowski_c001_hod001.npy"
-    )
-    write_file(
-        source_root / "c002_ph000" / "seed1" / "minkowski_c002_hod001.npy"
-    )
+    write_file(source_root / "c001_ph000" / "seed1" / "minkowski_c001_hod001.npy")
+    write_file(source_root / "c002_ph000" / "seed1" / "minkowski_c002_hod001.npy")
     write_file(hod_root / "c001_ph000" / "seed1" / "hod001.fits")
     write_file(hod_root / "c002_ph000" / "seed1" / "hod001.fits")
 
@@ -195,12 +172,8 @@ def test_create_symlinks_raises_on_conflicting_target(
     target_root = tmp_path / "target"
     hod_root = tmp_path / "hods"
 
-    source_file = (
-        source_root / "c002_ph000" / "seed0" / "minkowski_c002_hod001.npy"
-    )
-    target_file = (
-        target_root / "c002_ph000" / "seed0" / "minkowski_c002_hod001.npy"
-    )
+    source_file = source_root / "c002_ph000" / "seed0" / "minkowski_c002_hod001.npy"
+    target_file = target_root / "c002_ph000" / "seed0" / "minkowski_c002_hod001.npy"
 
     write_file(source_file)
     write_file(hod_root / "c002_ph000" / "seed0" / "hod001.fits")

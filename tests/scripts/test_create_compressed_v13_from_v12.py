@@ -34,7 +34,7 @@ def load_script_module() -> ModuleType:
     return module
 
 
-@pytest.fixture()
+@pytest.fixture
 def compressed_module() -> ModuleType:
     return load_script_module()
 
@@ -91,7 +91,10 @@ def build_source_dataset() -> xr.Dataset:
                     "multipoles": np.array([0, 2]),
                     "k": np.arange(3),
                 },
-                attrs={"sample": ["cosmo_idx", "hod_idx"], "features": ["multipoles", "k"]},
+                attrs={
+                    "sample": ["cosmo_idx", "hod_idx"],
+                    "features": ["multipoles", "k"],
+                },
                 name="y",
             ),
             "covariance_y": xr.DataArray(

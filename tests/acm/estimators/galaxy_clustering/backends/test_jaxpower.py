@@ -7,9 +7,7 @@ from acm.estimators.galaxy_clustering.backends.jaxpower import (
     JaxpowerBackend,
 )
 
-# ruff: noqa: ANN001, ANN201, D101, D102, D103, INP001, S101
-
-# %% Fixtures
+#  %% Fixtures
 N, M = 20, 30
 
 
@@ -125,7 +123,8 @@ class TestDensityContrast:
         backend._density_contrast = MagicMock()
         backend.read_density_contrast(data_pos, resampler="cic")
         backend._density_contrast.read.assert_called_once_with(
-            data_pos, resampler="cic"
+            data_pos,
+            resampler="cic",
         )
 
     def test_set_with_randoms(self, backend_with_randoms):

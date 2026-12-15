@@ -12,9 +12,7 @@ from acm.estimators.galaxy_clustering.backends.pypower import (
     PypowerBackend,
 )
 
-# ruff: noqa: ANN001, ANN201, ARG001, D101, D102, D103, INP001, S101
-
-# %% Fixtures
+#  %% Fixtures
 N, M = 20, 30
 
 

@@ -10,8 +10,6 @@ from acm.estimators.galaxy_clustering.bispectrum import BispectrumMultipoles
 
 MODULE = "acm.estimators.galaxy_clustering.bispectrum"
 
-# ruff: noqa: ANN001, ANN201, ANN202, ARG002, D101, D102, D103, INP001, S101
-
 
 @pytest.fixture
 def estimator(data_positions, randoms_positions):
@@ -240,7 +238,9 @@ class TestPlotScoccimarro:
     def test_uses_provided_fig_and_ax(self, mock_spectrum_scoccimarro):
         fig_in, ax_in = plt.subplots()
         fig_out, ax_out = BispectrumMultipoles.plot(
-            mock_spectrum_scoccimarro, fig=fig_in, ax=ax_in
+            mock_spectrum_scoccimarro,
+            fig=fig_in,
+            ax=ax_in,
         )
         assert fig_out is fig_in
         assert ax_out is ax_in
@@ -302,7 +302,9 @@ class TestPlotSugiyama:
     def test_uses_provided_fig_and_ax(self, mock_spectrum_sugiyama):
         fig_in, ax_in = plt.subplots()
         fig_out, ax_out = BispectrumMultipoles.plot(
-            mock_spectrum_sugiyama, fig=fig_in, ax=ax_in
+            mock_spectrum_sugiyama,
+            fig=fig_in,
+            ax=ax_in,
         )
         assert fig_out is fig_in
         assert ax_out is ax_in
@@ -310,7 +312,8 @@ class TestPlotSugiyama:
 
     def test_draws_one_line_per_multipole(self, mock_spectrum_sugiyama):
         fig, ax = BispectrumMultipoles.plot(
-            mock_spectrum_sugiyama, ells=[(0, 0, 0), (0, 0, 2)]
+            mock_spectrum_sugiyama,
+            ells=[(0, 0, 0), (0, 0, 2)],
         )
         assert len(ax.lines) == 2
         plt.close(fig)
@@ -370,7 +373,9 @@ class TestPlotSugiyama:
         k = np.column_stack([np.linspace(0.01, 0.5, 30)] * 2)
         obj = _make_mock_spectrum("sugiyama", k)
         fig, ax = BispectrumMultipoles.plot(
-            obj, ells=[(0, 0, 0)], weight_by_kprod=False
+            obj,
+            ells=[(0, 0, 0)],
+            weight_by_kprod=False,
         )
         y_result = ax.lines[0].get_ydata()
         y_expected = np.ones(len(k))  # NOTE: assuming ones for the mocked poles

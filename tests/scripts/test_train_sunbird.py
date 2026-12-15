@@ -30,7 +30,7 @@ def load_script_module() -> ModuleType:
     return module
 
 
-@pytest.fixture()
+@pytest.fixture
 def train_sunbird_module(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     fake_sunbird = ModuleType("sunbird")
     fake_emulators = ModuleType("sunbird.emulators")
@@ -73,7 +73,9 @@ class FakeObservable:
     ):
         self.stat_name = stat_name
         self._dataset = SimpleNamespace(
-            data_vars={name: object() for name in ("x_train", "y_train", "x_test", "y_test")}
+            data_vars={
+                name: object() for name in ("x_train", "y_train", "x_test", "y_test")
+            }
         )
         self.x_train = x_train
         self.y_train = y_train
@@ -160,10 +162,14 @@ def test_train_fcn_uses_dataset_split_and_training_only_normalization(
             captured["trainer_init_kwargs"] = kwargs
             checkpoint_dir = kwargs["checkpoint_dir"]
             checkpoint_dir.mkdir(parents=True, exist_ok=True)
-            self.best_checkpoint = checkpoint_dir / "epoch=02-step=3-val_loss=0.12300.ckpt"
+            self.best_checkpoint = (
+                checkpoint_dir / "epoch=02-step=3-val_loss=0.12300.ckpt"
+            )
             self.best_checkpoint.write_text("best-checkpoint")
             (checkpoint_dir / "last.ckpt").write_text("last-checkpoint")
-            self.callbacks = [SimpleNamespace(best_model_path=str(self.best_checkpoint))]
+            self.callbacks = [
+                SimpleNamespace(best_model_path=str(self.best_checkpoint))
+            ]
 
         def fit(self, *, model, train_dataloaders, val_dataloaders):
             captured["fit_kwargs"] = {
@@ -208,12 +214,22 @@ def test_train_fcn_uses_dataset_split_and_training_only_normalization(
         captured["model_kwargs"]["covariance_matrix"],
         np.cov(covariance_y, rowvar=False) / 64.0,
     )
-    np.testing.assert_allclose(captured["model_kwargs"]["mean_input"], np.array([0.5, 0.5]))
-    np.testing.assert_allclose(captured["model_kwargs"]["std_input"], np.array([0.5, 0.5]))
-    np.testing.assert_allclose(captured["model_kwargs"]["mean_output"], np.array([15.0, 15.0]))
-    np.testing.assert_allclose(captured["model_kwargs"]["std_output"], np.array([5.0, 5.0]))
+    np.testing.assert_allclose(
+        captured["model_kwargs"]["mean_input"], np.array([0.5, 0.5])
+    )
+    np.testing.assert_allclose(
+        captured["model_kwargs"]["std_input"], np.array([0.5, 0.5])
+    )
+    np.testing.assert_allclose(
+        captured["model_kwargs"]["mean_output"], np.array([15.0, 15.0])
+    )
+    np.testing.assert_allclose(
+        captured["model_kwargs"]["std_output"], np.array([5.0, 5.0])
+    )
     assert captured["seed_everything"] == (42, True)
-    assert captured["trainer_init_kwargs"]["checkpoint_dir"] == model_dir / "checkpoints"
+    assert (
+        captured["trainer_init_kwargs"]["checkpoint_dir"] == model_dir / "checkpoints"
+    )
     assert captured["trainer_init_kwargs"]["deterministic"] is True
     assert captured["trainer_init_kwargs"]["log_dir"] == model_dir
     assert captured["trainer_init_kwargs"]["logger"] == "tensorboard"
@@ -368,13 +384,17 @@ def test_train_fcn_builds_pruning_callbacks_when_enabled(
 
         @staticmethod
         def checkpoint_callback(**kwargs):
-            return SimpleNamespace(kind="checkpoint", kwargs=kwargs, best_model_path=None)
+            return SimpleNamespace(
+                kind="checkpoint", kwargs=kwargs, best_model_path=None
+            )
 
         def __init__(self, **kwargs):
             captured["trainer_init_kwargs"] = kwargs
             checkpoint_dir = kwargs["checkpoint_dir"]
             checkpoint_dir.mkdir(parents=True, exist_ok=True)
-            self.best_checkpoint = checkpoint_dir / "epoch=02-step=3-val_loss=0.12300.ckpt"
+            self.best_checkpoint = (
+                checkpoint_dir / "epoch=02-step=3-val_loss=0.12300.ckpt"
+            )
             self.best_checkpoint.write_text("best-checkpoint")
             for callback in kwargs["callbacks"]:
                 if getattr(callback, "kind", None) == "checkpoint":
@@ -460,7 +480,9 @@ def test_train_fcn_requires_compressed_train_test_split(
         _dataset=SimpleNamespace(data_vars={"x": object(), "y": object()}),
     )
 
-    with pytest.raises(ValueError, match="compress_files.py --statistic projected_tpcf"):
+    with pytest.raises(
+        ValueError, match=r"compress_files.py --statistic projected_tpcf"
+    ):
         train_sunbird_module.TrainFCN(
             observable=observable,
             learning_rate=1e-3,

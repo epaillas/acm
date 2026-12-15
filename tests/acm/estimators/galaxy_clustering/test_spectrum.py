@@ -10,8 +10,6 @@ from acm.estimators.galaxy_clustering.spectrum import PowerSpectrumMultipoles
 
 MODULE = "acm.estimators.galaxy_clustering.spectrum"
 
-# ruff: noqa: ANN001, ANN201, ARG002, D101, D102, D103, INP001, S101
-
 
 @pytest.fixture
 def estimator(data_positions, randoms_positions):
@@ -147,7 +145,9 @@ class TestPlot:
     def test_use_provided_fig_and_ax(self, mock_spectrum):
         fig_in, ax_in = plt.subplots()
         fig_out, ax_out = PowerSpectrumMultipoles.plot(
-            mock_spectrum, fig=fig_in, ax=ax_in
+            mock_spectrum,
+            fig=fig_in,
+            ax=ax_in,
         )
         assert fig_out is fig_in
         assert ax_out is ax_in

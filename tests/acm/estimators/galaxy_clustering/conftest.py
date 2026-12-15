@@ -7,8 +7,6 @@ import pytest
 from acm.estimators.galaxy_clustering.backends import EstimatorBackend
 from acm.estimators.galaxy_clustering.backends.base import register_backend
 
-# ruff: noqa: ANN001, ANN201, ARG001, ARG002, D101, D102, D103, INP001
-
 N_DATA = 50
 N_RANDOMS = 250
 BOXSIZE = 100.0

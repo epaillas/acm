@@ -5,10 +5,7 @@ import pytest
 
 from acm.estimators.galaxy_clustering.backends.pyrecon import PyreconBackend
 
-# ruff: noqa: ANN001, ANN201, D101, D102, D103, INP001, S101
-
-
-# %% Fixtures
+#  %% Fixtures
 
 N, M = 20, 30
 BOXSIZE = 100.0
@@ -71,7 +68,10 @@ class TestPyreconBackendInit:
     def test_invalid_randoms_positions_shape(self, data_pos, boxsize, meshsize):
         with pytest.raises(ValueError, match="Positions must be of shape"):
             PyreconBackend(
-                data_pos, boxsize, meshsize, randoms_positions=np.ones((10, 2))
+                data_pos,
+                boxsize,
+                meshsize,
+                randoms_positions=np.ones((10, 2)),
             )
 
     def test_invalid_data_weight_shape(self, data_pos, boxsize, meshsize):
@@ -103,17 +103,29 @@ class TestPyreconBackendInit:
     def test_invalid_randoms_weights_shape(self, data_pos, rand_pos, boxsize, meshsize):
         with pytest.raises(ValueError, match="Weights must be 1D"):
             PyreconBackend(
-                data_pos, boxsize, meshsize, rand_pos, randoms_weights=np.ones((M, 1))
+                data_pos,
+                boxsize,
+                meshsize,
+                rand_pos,
+                randoms_weights=np.ones((M, 1)),
             )
 
     def test_invalid_randoms_weights_length(
-        self, data_pos, rand_pos, boxsize, meshsize
+        self,
+        data_pos,
+        rand_pos,
+        boxsize,
+        meshsize,
     ):
         with pytest.raises(
             ValueError, match="Weights must have the same length as positions"
         ):
             PyreconBackend(
-                data_pos, boxsize, meshsize, rand_pos, randoms_weights=np.ones(M + 1)
+                data_pos,
+                boxsize,
+                meshsize,
+                rand_pos,
+                randoms_weights=np.ones(M + 1),
             )
 
     def test_size_data(self, backend, data_pos):
@@ -158,7 +170,9 @@ class TestPaint:
         extra_pos = np.random.default_rng(3).uniform(0, BOXSIZE, (5, 3))
         backend_with_randoms.paint(extra_pos, mesh_type="randoms")
         backend_with_randoms.randoms_mesh.assign_cic.assert_called_once_with(
-            extra_pos, None, wrap=True
+            extra_pos,
+            None,
+            wrap=True,
         )
 
     def test_paint_randoms_updates_size(self, backend_with_randoms):
@@ -183,7 +197,9 @@ class TestPaint:
         weights = np.ones(5)
         backend.paint(extra_pos, weights=weights, mesh_type="data")
         backend.data_mesh.assign_cic.assert_called_once_with(
-            extra_pos, weights, wrap=True
+            extra_pos,
+            weights,
+            wrap=True,
         )
 
 
@@ -228,9 +244,8 @@ class TestGetQueryPositions:
         assert coords.shape == (np.prod(backend.meshsize), 3)
 
     def test_output_dtype_float32(self, backend):
-        assert (
-            backend.get_query_positions(method="randoms", nquery=10).dtype == np.float32
-        )
+        output_dtype = backend.get_query_positions(method="randoms", nquery=10).dtype
+        assert output_dtype == np.float32
 
     def test_seed_reproducibility(self, backend):
         c1 = backend.get_query_positions(method="randoms", nquery=20, seed=7)
