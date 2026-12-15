@@ -51,9 +51,11 @@ def backend_with_randoms(data_pos, rand_pos, data_w, rand_w):
 
 
 # %% test classes
-
-
 class TestEstimatorBackendValidation:
+    def test_no_boxsize_no_randoms_raises(self, data_pos):
+        with pytest.raises(ValueError, match="boxsize must be provided"):
+            JaxpowerBackend(data_pos)
+
     def test_invalid_data_positions_shape(self):
         with pytest.raises(ValueError, match="Positions must be of shape"):
             JaxpowerBackend(np.ones((10, 2)))

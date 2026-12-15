@@ -57,6 +57,10 @@ def backend_with_randoms(data_pos, rand_pos, data_w, rand_w):
 
 
 class TestEstimatorBackendValidation:
+    def test_no_boxsize_no_randoms_raises(self, data_pos):
+        with pytest.raises(ValueError, match="boxsize must be provided"):
+            PypowerBackend(data_pos)
+
     def test_invalid_data_positions_shape(self, boxsize):
         with pytest.raises(ValueError, match="Positions must be of shape"):
             PypowerBackend(np.ones((10, 2)), boxsize=boxsize)
