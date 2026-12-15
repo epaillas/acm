@@ -31,6 +31,7 @@ def make_box(positions, **kwargs):
     return GalaxyMultiplets(
         backend="dummyestimatorbackend",
         data_positions=np.asarray(positions, dtype=float),
+        boxsize=100.0,  # required in box mode since #320
         **kwargs,
     )
 

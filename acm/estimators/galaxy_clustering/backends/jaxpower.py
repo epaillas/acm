@@ -56,6 +56,7 @@ class JaxpowerBackend(EstimatorBackend):
         randoms_positions: np.ndarray | None = None,
         data_weights: np.ndarray | None = None,
         randoms_weights: np.ndarray | None = None,
+        boxsize: np.ndarray | None = None,
         **kwargs,
     ) -> None:
         """
@@ -82,10 +83,11 @@ class JaxpowerBackend(EstimatorBackend):
             randoms_positions,
             data_weights,
             randoms_weights,
+            boxsize=boxsize,
         )
 
         pos = [p for p in [data_positions, randoms_positions] if p is not None]
-        mattrs: MeshAttrs = get_mesh_attrs(*pos, **kwargs)
+        mattrs: MeshAttrs = get_mesh_attrs(*pos, boxsize=boxsize, **kwargs)
 
         # Create fields
         data_field = ParticleField(
@@ -117,12 +119,12 @@ class JaxpowerBackend(EstimatorBackend):
         )
 
     @property
-    def boxsize(self) -> jax.Array:
+    def boxsize(self) -> jax.Array:  # ty: ignore[invalid-property-type-override]
         """Physical size of the box along each dimension. If None, set to meshsize."""
         return self.mattrs.boxsize
 
     @property
-    def boxcenter(self) -> jax.Array:
+    def boxcenter(self) -> jax.Array:  # ty: ignore[invalid-property-type-override]
         """Physical coordinates of the box center along each dimension."""
         return self.mattrs.boxcenter
 
@@ -132,7 +134,7 @@ class JaxpowerBackend(EstimatorBackend):
         return self.mattrs.meshsize
 
     @property
-    def cellsize(self) -> jax.Array:
+    def cellsize(self) -> jax.Array:  # ty: ignore[invalid-property-type-override]
         """Physical size of each mesh cell."""
         return self.mattrs.cellsize
 
