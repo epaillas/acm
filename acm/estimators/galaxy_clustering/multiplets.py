@@ -22,6 +22,12 @@ logger = logging.getLogger(__name__)
 MULTIPLET_NAMES = {1: "singlet", 2: "pair", 3: "triplet", 4: "quadruplet"}
 
 
+def wrap_to_box(positions: np.ndarray, boxsize: np.ndarray) -> np.ndarray:
+    """Wrap positions into [0, L), guarding against float round-off landing exactly on L."""
+    wrapped = positions % boxsize
+    return np.where(wrapped == boxsize, 0.0, wrapped)
+
+
 def find_pairs_box(
     positions: np.ndarray,
     boxsize: np.ndarray,
@@ -99,7 +105,8 @@ def identify_multiplets(
     r_perp_max: float = 1.05,
     max_multiplicity: int = 4,
     los: str = "z",
-) -> dict[int, np.ndarray]:
+    return_indices: bool = False,
+) -> dict[int, np.ndarray] | tuple[dict[int, np.ndarray], dict]:
     """
     Link galaxies into multiplets and store the positions of each class.
 
@@ -114,18 +121,26 @@ def identify_multiplets(
         Ignored in cutsky mode, which uses the pair midpoint. Defaults to 'z'.
     max_multiplicity: int, optional
         Largest multiplet size to keep as its own class. Defaults to 4 (quadruplets).
+        Larger multiplets are not included.
+    return_indices: bool, optional
+        Whether to also return the galaxy indices of the singlets and multiplets. Defaults to False.
 
     Returns
     -------
     dict[int, np.ndarray]
         Positions keyed by multiplicity: galaxy positions for singlets (1), group centers for larger multiplets.
+    dict, optional
+        If ``return_indices``, a dict with ``"singlet_ids"`` (indices of unlinked galaxies) and
+        ``"groups_list"`` (sorted member indices of every linked group, including groups larger
+        than ``max_multiplicity``, ordered by their lowest member index).
     """
     n_galaxies = len(positions)
     logger.info(f"Finding pairs with r_max={r_max}, r_perp_max={r_perp_max}")
     if boxsize is None:
         pairs = find_pairs_cutsky(positions, r_max, r_perp_max)
     else:
-        positions = positions % boxsize  # wrap e.g. boxes centred on 0 into [0, L)
+        boxsize = np.asarray(boxsize, dtype=float)
+        positions = wrap_to_box(positions, boxsize)  # wrap e.g. boxes centred on 0 into [0, L)
         pairs = find_pairs_box(positions, boxsize, r_max, r_perp_max, los=los)
 
     in_pairs = np.unique(pairs.ravel())
@@ -136,12 +151,17 @@ def identify_multiplets(
     multiplets = {1: positions[singlet_ids]}
     for n in range(2, max_multiplicity + 1):
         multiplets[n] = centers[sizes == n]
+    too_large = sizes > max_multiplicity
     logger.info(
         f"{len(in_pairs) / n_galaxies * 100:.2f}% of galaxies are in multiplets. Counts: "
         + ", ".join(
             f"{MULTIPLET_NAMES.get(n, n)}={len(p)}" for n, p in multiplets.items()
         )
+        + f". Dropped {np.sum(too_large)} groups larger than max_multiplicity={max_multiplicity}"
+        f" ({np.sum(sizes[too_large])} galaxies)."
     )
+    if return_indices:
+        return multiplets, {"singlet_ids": singlet_ids, "groups_list": groups_list}
     return multiplets
 
 
@@ -244,7 +264,7 @@ class GalaxyMultiplets(BaseEstimator):
         else:
             # Without randoms, pycorr uses analytic RR in a periodic box
             boxsize = np.asarray(self.backend.boxsize, dtype=float)
-            positions = positions % boxsize  # wrap e.g. boxes centred on 0 into [0, L)
+            positions = wrap_to_box(positions, boxsize)  # wrap e.g. boxes centred on 0 into [0, L)
             geometry = dict(boxsize=boxsize, los=los)
         multiplets = identify_multiplets(
             positions, boxsize, r_max=r_max, r_perp_max=r_perp_max, los=los
