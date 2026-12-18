@@ -140,7 +140,9 @@ def identify_multiplets(
         pairs = find_pairs_cutsky(positions, r_max, r_perp_max)
     else:
         boxsize = np.asarray(boxsize, dtype=float)
-        positions = wrap_to_box(positions, boxsize)  # wrap e.g. boxes centred on 0 into [0, L)
+        positions = wrap_to_box(
+            positions, boxsize
+        )  # wrap e.g. boxes centred on 0 into [0, L)
         pairs = find_pairs_box(positions, boxsize, r_max, r_perp_max, los=los)
 
     in_pairs = np.unique(pairs.ravel())
@@ -264,7 +266,9 @@ class GalaxyMultiplets(BaseEstimator):
         else:
             # Without randoms, pycorr uses analytic RR in a periodic box
             boxsize = np.asarray(self.backend.boxsize, dtype=float)
-            positions = wrap_to_box(positions, boxsize)  # wrap e.g. boxes centred on 0 into [0, L)
+            positions = wrap_to_box(
+                positions, boxsize
+            )  # wrap e.g. boxes centred on 0 into [0, L)
             geometry = dict(boxsize=boxsize, los=los)
         multiplets = identify_multiplets(
             positions, boxsize, r_max=r_max, r_perp_max=r_perp_max, los=los
