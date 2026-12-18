@@ -105,6 +105,11 @@ class TestIdentifyBox:
         assert len(groups[5]) == 1
         assert all(len(groups[n]) == 0 for n in (1, 2, 3, 4))
 
+    def test_invalid_los_raises(self):
+        box = make_box([[10, 10, 10], [10.5, 10, 10]])
+        with pytest.raises(ValueError, match="Invalid los"):
+            identify_multiplets(box.data_positions, box.backend.boxsize, los="w")
+
 
 class TestIdentifyCutsky:
     def make(self, positions):
@@ -160,6 +165,15 @@ class TestCompute:
         assert kwargs["los"] == "midpoint"
         assert kwargs["randoms_positions2"] is cutsky_estimator.randoms_positions
         assert "boxsize" not in kwargs
+
+    @patch(f"{MODULE}.TwoPointCorrelationFunction")
+    def test_no_multiplets_raises(self, mock_tpcf):
+        # One chain of 5 galaxies: no singlets, and the quintuplet is larger than
+        # max_multiplicity=4, so every class is empty
+        box = make_box([[10 + 0.5 * i, 10, 10] for i in range(5)])
+        with pytest.raises(ValueError, match="No multiplets found"):
+            box.compute(edges=EDGES)
+        mock_tpcf.assert_not_called()
 
 
 class TestToLsstypes:
