@@ -58,6 +58,8 @@ class EstimatorBackend(ABC):
         self.randoms_positions = randoms_positions
         self.data_weights = data_weights
         self.randoms_weights = randoms_weights
+        # As given (one number or (Lx, Ly, Lz)), before any rounding to the mesh
+        self.input_boxsize = boxsize
 
         # Assign internal attributes
         self._size_data = size_data

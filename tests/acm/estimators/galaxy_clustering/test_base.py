@@ -34,6 +34,11 @@ def mock_obj():
 
 class TestInit:
 
+    def test_backend_keeps_input_boxsize(self, dummy_backend, data_positions):
+        backend = type(dummy_backend)(data_positions, boxsize=99.5)
+        assert backend.input_boxsize == 99.5  # The mesh has 100
+        assert dummy_backend.input_boxsize is None  # Randoms and no boxsize
+
     def test_load_backend_called_with_correct_args(self, dummy_backend, data_positions, randoms_positions):
         with patch(f"{MODULE}.load_backend", return_value=dummy_backend) as mock_load:
             DummyEstimator(
