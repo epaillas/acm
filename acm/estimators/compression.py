@@ -530,6 +530,7 @@ class Compressor:
         self,
         root: str | Path | None = None,
         pattern: str | None = None,
+        files: list[Path] | None = None,
     ) -> None:
         """
         Initialize the Compressor class.
@@ -542,6 +543,8 @@ class Compressor:
         pattern : str | None
             A pattern to match the file paths (file name not included) from the root.
             Expects a string with placeholders for indexes, extracted as indice names.
+        files : list[Path] | None
+            A list of specific files to include. If provided, the pattern lookup will be ignored.
         """
         if root is None:
             root = Path.cwd()
@@ -553,7 +556,10 @@ class Compressor:
         self._pattern = Pattern(root=root, pattern=pattern)
 
         # Register files matching the pattern in the root directory.
-        self._files = sorted(root.glob(self._pattern.to_glob()))
+        if files is not None:
+            self._files = sorted(files)
+        else:
+            self._files = sorted(root.glob(self._pattern.to_glob()))
 
         logger.info(f"Found {len(self._files)} files matching the pattern.")
 

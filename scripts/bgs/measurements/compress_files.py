@@ -62,6 +62,7 @@ if __name__ == "__main__":
     parser.add_argument("--estimator_config", type=str, required=True, help="YAML file containing estimator parameters.")
     parser.add_argument("--save_dir", type=str, required=True, help="Directory to save the compressed files")
     parser.add_argument("--los", action="store_true", help="Include LOS in the file pattern")
+    parser.add_argument("--use_manifest", action="store_true", help="Use manifest file for compression")
     parser.add_argument("--test_cosmos", type=int, nargs="+", default=[], help="List of cosmo indices to use as test set")
     parser.add_argument("--log_level", type=str, default="info", help="Set logging level (e.g., DEBUG, INFO)")
     args = parser.parse_args()
@@ -76,6 +77,14 @@ if __name__ == "__main__":
     if args.test_cosmos:
         logger.info(f"Using test cosmologies: {args.test_cosmos}")
         test_filter["cosmo_idx"] = args.test_cosmos
+
+    files = None
+    if args.use_manifest:
+        logger.info("Using manifest file for compression")
+        manifest_path = Path(args.root) / "manifest-py.txt"
+        with manifest_path.open() as f:
+            manifest = f.read().splitlines()
+        files = [Path(line) for line in manifest]
 
     stat_name = args.measurement
     confargs = estimator_config.get(stat_name, {})
@@ -95,14 +104,16 @@ if __name__ == "__main__":
     ignore_index = ["los"]
     reindex = None  # {"hod_idx": ["cosmo_idx", "phase_idx"]}
 
-    compressor = Compressor(root=Path(args.root) / "base", pattern=pattern)
+    compressor = Compressor(root=Path(args.root) / "base", pattern=pattern, files=files)
     group = compressor.read(reader=reader, ignore_index=ignore_index, **load_args)
     group = group.merge(method=lsstypes.mean)  # Merge identical indices
     group = select(group, **compress_args)
     y = group.to_lsstypes(reindex=reindex)
     x = group.to_lsstypes(reindex=reindex, attrs=order)
 
-    compressor = Compressor(root=Path(args.root) / "small", pattern=pattern)
+    compressor = Compressor(
+        root=Path(args.root) / "small", pattern=pattern, files=files
+    )
     group = compressor.read(reader=reader, ignore_index=ignore_index, **load_args)
     group = group.merge(method=lsstypes.mean)  # Merge identical indices
     group = select(group, **compress_args)
@@ -120,6 +131,8 @@ if __name__ == "__main__":
             data = data.insert([test, train], name=[f"{name}_test", f"{name}_train"])
 
     Path(args.save_dir).mkdir(parents=True, exist_ok=True)
-    save_fn = Path(args.save_dir) / f"{stat_name}.h5"
-    data.write(save_fn)  # NOTE: no overwrite protection or atomic write
-    logger.info(f"Saving compressed data to {save_fn}")
+
+    for ext in ["h5", "pkl"]:
+        save_fn = Path(args.save_dir) / f"{stat_name}.{ext}"
+        data.write(save_fn)  # NOTE: no overwrite protection or atomic write
+        logger.info(f"Saving compressed data to {save_fn}")
